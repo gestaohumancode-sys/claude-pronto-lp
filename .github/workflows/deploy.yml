@@ -1,0 +1,34 @@
+name: Deploy Claude Pronto para Hostinger (FTP)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enviar arquivos por FTP (pasta do subdomínio)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Pasta do subdomínio claudepronto.humancode.com.br
+          server-dir: /public_html/claudepronto/
+          local-dir: ./
+          # Sobe apenas o site (index.html). O resto é ferramenta de build/repo.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            README.md
+            .gitignore
+            package.json
+            build.mjs
+            build.js
+            dist/**
